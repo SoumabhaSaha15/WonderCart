@@ -1,14 +1,12 @@
-import { useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
+import { Link, type ErrorComponentProps } from "@tanstack/react-router";
 import axios from "axios";
 import { LuHouse, LuRefreshCw, LuTriangleAlert } from "react-icons/lu";
 import { ZodError } from "zod";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function ErrorPage({ error, reset }: ErrorComponentProps) {
-  const navigate = useNavigate();
-
   const isValidationError = error instanceof ZodError;
   const isRequestError = axios.isAxiosError(error);
   const title = isValidationError
@@ -23,7 +21,7 @@ export default function ErrorPage({ error, reset }: ErrorComponentProps) {
       : "An unexpected issue interrupted this page. You can try again or return to the home page.";
 
   return (
-    <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-5 py-12">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-5 py-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 size-96 -translate-x-1/2 rounded-full bg-destructive/5 blur-3xl"
@@ -40,9 +38,13 @@ export default function ErrorPage({ error, reset }: ErrorComponentProps) {
               aria-hidden="true"
               className="size-5 object-contain dark:invert"
             />
-            <span>Wondercart / Error</span>
+            <span>WonderCart / Error</span>
           </div>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1
+            data-route-focus
+            tabIndex={-1}
+            className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
             {title}
           </h1>
           <p className="mt-3 max-w-md text-pretty leading-6 text-muted-foreground">{description}</p>
@@ -51,10 +53,10 @@ export default function ErrorPage({ error, reset }: ErrorComponentProps) {
               <LuRefreshCw data-icon="inline-start" />
               Try again
             </Button>
-            <Button variant="outline" onClick={() => navigate({ to: "/" })}>
+            <Link to="/" className={buttonVariants({ variant: "outline" })}>
               <LuHouse data-icon="inline-start" />
               Back to home
-            </Button>
+            </Link>
           </div>
         </CardContent>
       </Card>

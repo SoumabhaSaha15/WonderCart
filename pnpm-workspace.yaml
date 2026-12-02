@@ -88,6 +88,9 @@ minimumReleaseAgeExclude:
   - "@tanstack/react-form-devtools@0.2.35"
   - "@tanstack/react-form@1.33.6"
   - shadcn@4.23.1
+  - "@casl/ability@7.1.4"
+  - "@casl/mongoose@9.1.2"
+  - globals@17.15.0
 
 overrides:
   vite@*: "catalog:"

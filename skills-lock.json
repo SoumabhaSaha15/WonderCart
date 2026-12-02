@@ -15,6 +15,13 @@
       "skillPath": "skills/gsap-react/SKILL.md",
       "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389"
     },
+    "gsap-tanstack-router": {
+      "source": "johnpolacek/animaxxing-skills",
+      "commit": "8ddf542ec239b018ba43ce0878842205c529b1c6",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-tanstack-router/SKILL.md",
+      "computedHash": "9766fab5b3361892d32861018bfc8cc789ca131c2ae9b9d8e36b6c4b42dbccd5"
+    },
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
       "commit": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f",

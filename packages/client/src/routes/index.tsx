@@ -7,7 +7,7 @@ import { LuArrowRight, LuHeart, LuMenu, LuShoppingBag, LuStar, LuX } from "react
 import { useInView } from "react-intersection-observer";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -166,24 +166,12 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
           "-=0.55",
         );
       }
-
-      const floatingElements = container.querySelectorAll("[data-reveal-float]");
-      if (!prefersReducedMotion && floatingElements.length > 0) {
-        timeline.to(
-          floatingElements,
-          { y: -5, duration: 2.8, ease: "sine.inOut", repeat: -1, yoyo: true },
-          "+=0.1",
-        );
-      }
     },
     { dependencies: [inView], scope: containerRef, revertOnUpdate: true },
   );
 
   return (
-    <div
-      ref={setRefs}
-      className={cn("will-change-[opacity,transform]", className, !inView && "invisible opacity-0")}
-    >
+    <div ref={setRefs} className={cn(className, !inView && "invisible opacity-0")}>
       {children}
     </div>
   );
@@ -192,7 +180,7 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 /** Page frame: max width and horizontal padding are defined here and nowhere else. */
 function Container({ className = "", ...props }: ComponentProps<"div">) {
   return (
-    <div className={`mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12 ${className}`} {...props} />
+    <div className={cn("mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12", className)} {...props} />
   );
 }
 
@@ -208,7 +196,7 @@ function Section({
   className = "",
   ...props
 }: ComponentProps<"section"> & { spacing?: keyof typeof sectionPadding }) {
-  return <section className={`scroll-mt-8 ${sectionPadding[spacing]} ${className}`} {...props} />;
+  return <section className={cn("scroll-mt-8", sectionPadding[spacing], className)} {...props} />;
 }
 
 function ProductCard({
@@ -231,7 +219,7 @@ function ProductCard({
             alt={product.name}
             loading="lazy"
             data-reveal-visual
-            className="aspect-4/5 w-full object-cover transition duration-500 group-hover:scale-105"
+            className="aspect-4/5 w-full object-cover transition-transform duration-500 motion-reduce:transition-none motion-safe:group-hover:scale-105"
           />
           {product.tag && (
             <Badge
@@ -252,7 +240,7 @@ function ProductCard({
             }
             aria-pressed={isFavorite}
             onClick={onToggleFavorite}
-            className="absolute right-3 top-3 size-9 rounded-full bg-background/90 text-muted-foreground transition-transform hover:scale-105 hover:bg-background hover:text-primary active:scale-95 sm:right-4 sm:top-4"
+            className="absolute right-3 top-3 size-9 rounded-full bg-background/90 text-muted-foreground transition-transform hover:bg-background hover:text-primary motion-safe:hover:scale-105 motion-safe:active:scale-95 motion-reduce:transition-none sm:right-4 sm:top-4"
           >
             <LuHeart className={cn(isFavorite && "fill-primary text-primary")} />
           </Button>
@@ -261,7 +249,7 @@ function ProductCard({
             variant="secondary"
             size="sm"
             onClick={onAddToBag}
-            className="absolute bottom-3 left-3 right-3 rounded-full bg-background text-foreground shadow-sm transition-all duration-300 hover:bg-primary hover:text-primary-foreground sm:bottom-4 sm:left-4 sm:right-4 sm:h-10 sm:translate-y-2 sm:text-sm sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100"
+            className="absolute bottom-3 left-3 right-3 rounded-full bg-background text-foreground shadow-sm transition-all duration-300 hover:bg-primary hover:text-primary-foreground motion-reduce:transition-colors sm:bottom-4 sm:left-4 sm:right-4 sm:h-10 sm:translate-y-2 sm:text-sm sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100"
           >
             Add to bag
           </Button>
@@ -324,42 +312,80 @@ function RouteComponent() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <div className="bg-primary px-4 py-2.5 text-center text-xs font-medium tracking-wide text-primary-foreground sm:text-sm">
         A little something for your first order: take 15% off with{" "}
         <span className="font-bold">HELLO15</span>
       </div>
 
-      <header className="relative z-10 border-b border-border bg-background">
-        <Container className="flex items-center justify-between py-5">
-          <a href="#" className="flex items-center gap-2.5" aria-label="WonderCart home">
+      <header
+        className="relative z-10 border-b border-border bg-background"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && menuOpen) {
+            closeMenu();
+            event.currentTarget
+              .querySelector<HTMLButtonElement>('[aria-controls="primary-navigation"]')
+              ?.focus();
+          }
+        }}
+      >
+        <Container className="relative flex items-center justify-between py-5">
+          <Link to="/" className="flex items-center gap-2.5" aria-label="WonderCart home">
             <img src="/logo.svg" alt="" className="size-10 object-contain dark:invert" />
             <span className="font-heading text-xl font-bold tracking-tighter">wondercart</span>
-          </a>
+          </Link>
 
-          <nav className="hidden items-center gap-9 text-sm font-medium text-muted-foreground md:flex">
-            <a className="transition-colors hover:text-primary" href="#shop">
-              Shop
-            </a>
-            <a className="transition-colors hover:text-primary" href="#categories">
-              Categories
-            </a>
-            <a className="transition-colors hover:text-primary" href="#story">
-              Our little story
-            </a>
+          <nav
+            aria-label="Primary"
+            className="absolute inset-x-0 top-full z-20 md:static md:z-auto"
+          >
+            <ul
+              id="primary-navigation"
+              className={cn(
+                "absolute left-0 right-0 top-full flex-col gap-1 rounded-2xl border border-border bg-background p-3 text-sm font-medium shadow-lg md:static md:flex md:flex-row md:items-center md:gap-9 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none",
+                menuOpen ? "flex" : "hidden",
+              )}
+            >
+              <li>
+                <a
+                  className="block rounded-lg px-3 py-2.5 transition-colors hover:text-primary md:p-0"
+                  href="#shop"
+                  onClick={closeMenu}
+                >
+                  Shop
+                </a>
+              </li>
+              <li>
+                <a
+                  className="block rounded-lg px-3 py-2.5 transition-colors hover:text-primary md:p-0"
+                  href="#categories"
+                  onClick={closeMenu}
+                >
+                  Categories
+                </a>
+              </li>
+              <li>
+                <a
+                  className="block rounded-lg px-3 py-2.5 transition-colors hover:text-primary md:p-0"
+                  href="#story"
+                  onClick={closeMenu}
+                >
+                  Our little story
+                </a>
+              </li>
+            </ul>
           </nav>
 
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
-                document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="hidden rounded-full px-5 sm:inline-flex"
+            <a
+              href="#shop"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "hidden rounded-full px-5 sm:inline-flex",
+              )}
             >
               Explore finds
-            </Button>
+            </a>
             <Button
               type="button"
               variant="outline"
@@ -379,32 +405,16 @@ function RouteComponent() {
               className="size-11 rounded-full bg-card md:hidden"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
+              aria-controls="primary-navigation"
+              onClick={() => setMenuOpen((isOpen) => !isOpen)}
             >
               {menuOpen ? <LuX /> : <LuMenu />}
             </Button>
           </div>
         </Container>
-        {menuOpen && (
-          <nav className="flex flex-col gap-1 border-t border-border px-5 py-3 text-sm font-medium md:hidden">
-            <a className="rounded-lg px-3 py-2.5 hover:bg-muted" href="#shop" onClick={closeMenu}>
-              Shop
-            </a>
-            <a
-              className="rounded-lg px-3 py-2.5 hover:bg-muted"
-              href="#categories"
-              onClick={closeMenu}
-            >
-              Categories
-            </a>
-            <a className="rounded-lg px-3 py-2.5 hover:bg-muted" href="#story" onClick={closeMenu}>
-              Our little story
-            </a>
-          </nav>
-        )}
       </header>
 
-      <main>
+      <main data-route-focus tabIndex={-1} aria-labelledby="landing-heading">
         <Reveal>
           <Section spacing="hero">
             <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -416,7 +426,10 @@ function RouteComponent() {
                   <span className="size-1.5 rounded-full bg-primary" />
                   Good things, found here
                 </Badge>
-                <h1 className="font-heading text-6xl font-semibold leading-none tracking-tighter sm:text-7xl lg:text-8xl text-foreground">
+                <h1
+                  id="landing-heading"
+                  className="font-heading text-6xl font-semibold leading-none tracking-tighter text-foreground sm:text-7xl lg:text-8xl"
+                >
                   Find your
                   <br />
                   next <span className="font-serif font-normal italic text-primary">favorite</span>
@@ -428,17 +441,16 @@ function RouteComponent() {
                   to keep for yourself.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <Button
-                    type="button"
-                    size="lg"
-                    onClick={() =>
-                      document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" })
-                    }
-                    className="h-12 rounded-full px-6 text-sm font-semibold"
+                  <a
+                    href="#shop"
+                    className={cn(
+                      buttonVariants({ size: "lg" }),
+                      "h-12 rounded-full px-6 text-sm font-semibold",
+                    )}
                   >
                     Shop the good stuff
                     <LuArrowRight data-icon="inline-end" />
-                  </Button>
+                  </a>
                   <Link to="/about">
                     <span className="text-sm text-muted-foreground">Free shipping over $50</span>
                   </Link>
@@ -472,10 +484,7 @@ function RouteComponent() {
                 data-reveal-item
                 className="relative mx-auto w-full max-w-2xl lg:col-span-7 lg:ml-auto"
               >
-                <div
-                  data-reveal-float
-                  className="absolute -right-2 top-6 z-10 flex size-24 rotate-6 flex-col items-center justify-center rounded-full bg-accent text-center text-accent-foreground shadow-lg sm:-right-5 sm:top-10 sm:size-28"
-                >
+                <div className="absolute -right-2 top-6 z-10 flex size-24 rotate-6 flex-col items-center justify-center rounded-full bg-accent text-center text-accent-foreground shadow-lg sm:-right-5 sm:top-10 sm:size-28">
                   <span className="text-xs font-bold uppercase tracking-widest">Little joys</span>
                   <span className="font-heading text-2xl font-bold leading-tight">15% off</span>
                   <span className="text-xs font-medium">your first order</span>
@@ -500,7 +509,7 @@ function RouteComponent() {
                   </div>
                   <a
                     href="#shop"
-                    className="absolute bottom-6 right-6 flex size-12 items-center justify-center rounded-full bg-background text-foreground transition hover:scale-105 sm:bottom-8 sm:right-8"
+                    className="absolute bottom-6 right-6 flex size-12 items-center justify-center rounded-full bg-background text-foreground motion-safe:transition-transform motion-safe:hover:scale-105 motion-reduce:transition-none sm:bottom-8 sm:right-8"
                     aria-label="Shop the spring edit"
                   >
                     <LuArrowRight className="size-5" />
@@ -560,16 +569,16 @@ function RouteComponent() {
                     data-reveal-item
                     onClick={() => {
                       setSelectedCategory(category.name);
-                      document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
+                      document.getElementById("shop")?.scrollIntoView({ behavior: "auto" });
                     }}
-                    className="group relative overflow-hidden rounded-2xl text-left sm:rounded-3xl"
+                    className="group relative overflow-hidden rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:rounded-3xl"
                   >
                     <img
                       src={category.image}
                       alt=""
                       loading="lazy"
                       data-reveal-visual
-                      className="aspect-4/5 w-full object-cover transition duration-500 group-hover:scale-105 md:aspect-square"
+                      className="aspect-4/5 w-full object-cover transition-transform duration-500 motion-reduce:transition-none motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105 md:aspect-square"
                     />
                     <span className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
                     <span className="absolute bottom-4 left-4 text-white sm:bottom-6 sm:left-6">
@@ -578,7 +587,7 @@ function RouteComponent() {
                       </span>
                       <span className="mt-1 block text-xs text-white/80">{category.note}</span>
                     </span>
-                    <span className="absolute bottom-4 right-4 flex size-8 items-center justify-center rounded-full bg-background/90 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:bg-background sm:bottom-6 sm:right-6">
+                    <span className="absolute bottom-4 right-4 flex size-8 items-center justify-center rounded-full bg-background/90 text-foreground transition-transform group-hover:bg-background motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none sm:bottom-6 sm:right-6">
                       <LuArrowRight className="size-4" />
                     </span>
                   </button>
@@ -727,7 +736,7 @@ function RouteComponent() {
                     name="email"
                     type="email"
                     placeholder="Your email address"
-                    className="min-w-0 flex-1 bg-transparent px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                    className="min-w-0 flex-1 bg-transparent px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     required
                   />
                   <Button
@@ -749,13 +758,13 @@ function RouteComponent() {
 
       <footer className="border-t border-border">
         <Container className="flex flex-col gap-5 py-7 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <a
-            href="#"
+          <Link
+            to="/"
             className="flex items-center gap-2 font-heading text-base font-bold tracking-tight text-foreground"
           >
             <img src="/logo.svg" alt="" className="size-5 object-contain dark:invert" />
             wondercart
-          </a>
+          </Link>
           <p>Good things for the everyday. © {currentYear} WonderCart</p>
           <div className="flex gap-5">
             <a className="transition hover:text-foreground" href="#shop">

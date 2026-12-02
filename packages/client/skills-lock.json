@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "vite": {
+      "source": "antfu/skills",
+      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "sourceType": "github",
+      "skillPath": "skills/vite/SKILL.md",
+      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3"
+    },
+    "zod-4": {
+      "source": "prowler-cloud/prowler",
+      "commit": "2bd8d53b5812b16e6dd3c085fd68883c0db2cac6",
+      "sourceType": "github",
+      "skillPath": "skills/zod-4/SKILL.md",
+      "computedHash": "6dd25d97ce3590e44bde22ee1281f0d9efcc92717d0d4a2b304d1979fcf64f1e"
+    }
+  }
+}

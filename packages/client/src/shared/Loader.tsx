@@ -2,8 +2,7 @@ export default function LoadingPage() {
   return (
     <main
       aria-busy="true"
-      aria-live="polite"
-      className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-5 py-12"
+      className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-5 py-12"
     >
       <div
         aria-hidden="true"
@@ -18,8 +17,8 @@ export default function LoadingPage() {
             className="size-9 object-contain dark:invert"
           />
         </div>
-        <p className="text-sm font-semibold uppercase tracking-widest">Wondercart</p>
-        <div className="mt-8 flex items-center gap-3 text-sm text-muted-foreground">
+        <p className="text-sm font-semibold uppercase tracking-widest">WonderCart</p>
+        <div role="status" className="mt-8 flex items-center gap-3 text-sm text-muted-foreground">
           <span
             aria-hidden="true"
             className="size-4 animate-spin rounded-full border-2 border-muted-foreground/25 border-t-primary motion-reduce:animate-none"

@@ -1,15 +1,16 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { LuArrowLeft, LuHouse, LuSearch } from "react-icons/lu";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function NotFoundPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
 
   return (
-    <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-5 py-12">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-5 py-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 size-96 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl"
@@ -22,7 +23,11 @@ export default function NotFoundPage() {
           <Badge variant="secondary" className="mb-4 font-mono tracking-widest">
             ERROR 404
           </Badge>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1
+            data-route-focus
+            tabIndex={-1}
+            className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
             This page took a wrong turn
           </h1>
           <p className="mt-3 max-w-md text-pretty leading-6 text-muted-foreground">
@@ -30,14 +35,16 @@ export default function NotFoundPage() {
             outdated.
           </p>
           <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <Button onClick={() => navigate({ to: "/" })}>
+            <Link to="/" className={buttonVariants()}>
               <LuHouse data-icon="inline-start" />
               Back to home
-            </Button>
-            <Button variant="outline" onClick={() => window.history.back()}>
-              <LuArrowLeft data-icon="inline-start" />
-              Go back
-            </Button>
+            </Link>
+            {canGoBack && (
+              <Button variant="outline" onClick={() => router.history.back()}>
+                <LuArrowLeft data-icon="inline-start" />
+                Go back
+              </Button>
+            )}
           </div>
           <div className="mt-10 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             <img
@@ -46,7 +53,7 @@ export default function NotFoundPage() {
               aria-hidden="true"
               className="size-5 object-contain dark:invert"
             />
-            <span>Wondercart</span>
+            <span>WonderCart</span>
           </div>
         </CardContent>
       </Card>

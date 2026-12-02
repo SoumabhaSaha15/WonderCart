@@ -24,7 +24,7 @@ export const router = createRouter({
   defaultPreload: "intent",
   scrollRestoration: true,
   defaultPreloadStaleTime: 0,
-  defaultViewTransition: true,
+  defaultViewTransition: false,
   defaultErrorComponent: ErrorPage,
   defaultPendingComponent: LoadingPage,
   defaultNotFoundComponent: NotFoundPage,
